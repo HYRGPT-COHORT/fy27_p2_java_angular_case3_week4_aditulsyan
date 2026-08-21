@@ -1,0 +1,190 @@
+<div class="container-fluid min-vh-100 bg-light">
+    <div *ngIf="roleSelected === 'Owner'; else elseBlock">
+        <div class="row min-vh-100">
+            <aside class="col-12 col-lg-2 d-flex flex-column p-3 text-white bg-dark">
+                <div class="text-center">
+                    <img [src]="userProfile" [alt]="userName" class="mx-auto mb-2 rounded-circle border border-warning object-fit-cover" width="80" height="80">
+                    <h2 class="h5 mb-1">{{ userName }}</h2>
+                    <p class="mb-0 text-warning">{{ userEmail }}</p>
+                </div>
+
+                <div class="row my-4 text-center">
+                    <div class="col border-end border-secondary">
+                        <strong class="d-block fs-3">{{ projectsCreated }}</strong>
+                        <span class="small text-white-50">Projects<br>Created</span>
+                    </div>
+                    <div class="col">
+                        <strong class="d-block fs-3">{{ issuesCreated }}</strong>
+                        <span class="small text-white-50">Issues<br>Created</span>
+                    </div>
+                </div>
+
+                <nav class="nav nav-pills flex-column gap-2" aria-label="Dashboard navigation">
+                    <a class="nav-link active text-start" routerLink="/dashboard">⌂ Project Dashboard</a>
+                    <a class="nav-link text-warning text-start" routerLink="/project">＋ Create Project</a>
+                    <a class="nav-link text-warning text-start" routerLink="/issue">✦ Create Issue</a>
+                </nav>
+                <a class="btn btn-outline-warning mt-auto" href="#" (click)="$event.preventDefault(); userContext.logout()">↪ Logout</a>
+            </aside>
+
+            <main class="col-12 col-lg-10 p-0">
+                <header class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 p-3 bg-warning">
+                    <div class="input-group w-100" style="max-width: 600px;">
+                        <label class="visually-hidden" for="issue-search">Search issues</label>
+                        <input id="issue-search" class="form-control" type="search" placeholder="Search issue by summary or description" [(ngModel)]="searchTerm">
+                        <button class="btn btn-outline-dark" type="button" aria-label="Search">⌕</button>
+                    </div>
+                    <div class="h4 mb-0 text-nowrap">Issue Tracking System</div>
+                </header>
+
+                <section class="p-3 p-md-4">
+                    <h1 class="h4 text-uppercase mb-3">Project Dashboard</h1>
+                    <div *ngIf="projects.length === 0" class="alert alert-warning d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3" role="status">
+                        <span>No projects available</span>
+                        <a class="btn btn-primary" routerLink="/project">Create Project</a>
+                    </div>
+                    <section *ngIf="projects.length > 0" class="row g-3 p-3 bg-secondary-subtle" aria-label="Project details">
+                        <div class="col-12 col-md-6">
+                            <label class="form-label" for="project-name">Project Name</label>
+                            <select id="project-name" class="form-select" [(ngModel)]="selectedProjectId" (ngModelChange)="onProjectChange($event)">
+                                <option [ngValue]="null">Select project</option>
+                                <option *ngFor="let project of projects" [ngValue]="project.projectId">{{ project.projectName }}</option>
+                            </select>
+                        </div>
+                        <div class="col-12 col-md-6 align-self-end pb-2">
+                            <label class="form-label" for="project-owner">Project Owner Name</label>
+                            <input id="project-owner" class="form-control" type="text" [value]="projectOwner" readonly placeholder="Select project">
+                        </div>
+                        <div class="col-12 text-secondary">
+                            <span *ngIf="selectedProject; else noProjectDates">Start Date: {{ startDate }} <strong>|</strong> End Date: {{ endDate }}</span>
+                            <div *ngIf="dateRangeInvalid" class="alert alert-danger mt-2 mb-0 py-2" role="alert">
+                                End date cannot be earlier than the start date.
+                            </div>
+                            <ng-template #noProjectDates>Select a project to view its dates.</ng-template>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label" for="assignee-filter">Filter by Assignee</label>
+                            <select id="assignee-filter" class="form-select" [(ngModel)]="assigneeFilter" [disabled]="!selectedProject">
+                                <option value="">All assignees</option>
+                                <option *ngFor="let assignee of projectAssignees" [value]="assignee">{{ assignee }}</option>
+                            </select>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label" for="priority-filter">Filter by Priority</label>
+                            <select id="priority-filter" class="form-select" [(ngModel)]="priorityFilter" [disabled]="!selectedProject">
+                                <option>All</option>
+                                <option>Low</option>
+                                <option>Medium</option>
+                                <option>High</option>
+                            </select>
+                        </div>
+                    </section>
+
+                    <div *ngIf="!selectedProject && projects.length > 0" class="alert alert-info mt-4" role="status">
+                        Select a project to view its issues.
+                    </div>
+
+                    <section *ngIf="projects.length > 0 && selectedProject" class="row g-4 mt-1" aria-label="Project issues">
+                        <article class="col-12 col-md-6 col-xl-3" *ngFor="let column of visibleColumns">
+                            <div class="border-top border-4 h-100" [class]="'border-' + column.color">
+                                <header class="d-flex align-items-center gap-2 p-3 bg-secondary-subtle">
+                                    <span aria-hidden="true">{{ column.icon }}</span>
+                                    <h2 class="h6 mb-0 text-uppercase">{{ column.name === 'TODO' ? 'To Do' : column.name === 'DEVELOPMENT' ? 'Development' : column.name === 'TESTING' ? 'Testing' : 'Completed' }}</h2>
+                                    <span class="badge rounded-pill ms-auto" [class]="'text-bg-' + column.color">{{ column.issues.length }}</span>
+                                </header>
+                                <div class="d-grid gap-3 pt-3">
+                                    <a class="card shadow-sm text-decoration-none text-dark" *ngFor="let issue of column.issues"
+                                        href="#" (click)="$event.preventDefault(); openIssue(issue, projectName, column.name)">
+                                        <div class="card-body p-3">
+                                            <div class="d-flex justify-content-between text-secondary small">
+                                                <strong class="fs-6 text-dark">#{{ issue.issueId }}</strong>
+                                                <time>{{ formatDate(issue.createdOn) }}</time>
+                                            </div>
+                                            <h3 class="h6 mt-2">{{ issue.summary }}</h3>
+                                            <p class="card-text small text-secondary">{{ issue.description }}</p>
+                                            <div class="d-flex align-items-center gap-2">
+                                                <img [src]="getUserProfile(issue.assignee)" [alt]="getUsrname(issue.assignee)" class="rounded-circle object-fit-cover" width="28" height="28">
+                                                <span class="small text-secondary text-truncate">{{ getUsrname(issue.assignee) }}</span>
+                                                <span class="badge ms-auto" [class]="'text-bg-' + (issue.priority === 'MEDIUM' ? 'warning' : issue.priority === 'HIGH' ? 'danger' : 'success')">{{ issue.priority }}</span>
+                                            </div>
+                                        </div>
+                                    </a>
+                                    <p class="text-center text-secondary small" *ngIf="column.issues.length === 0">No issues</p>
+                                </div>
+                            </div>
+                        </article>
+                    </section>
+                    <div *ngIf="projects.length > 0 && selectedProject && !selectedProjectHasIssues" class="alert alert-secondary mt-4" role="status">
+                        No issues for this project.
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+    <ng-template #elseBlock>
+        <div class="row min-vh-100">
+            <aside class="col-12 col-lg-2 d-flex flex-column p-3 text-white bg-dark">
+                <div class="text-center">
+                    <img [src]="userProfile" [alt]="userName" class="mx-auto mb-2 rounded-circle border border-warning object-fit-cover" width="80" height="80">
+                    <h2 class="h5 mb-1">{{ userName }}</h2>
+                    <p class="mb-0 text-warning">{{ userEmail }}</p>
+                </div>
+
+                <div class="my-4 text-center">
+                    <strong class="d-block fs-3">{{ issuesAssigned }}</strong>
+                    <span class="small text-white-50">Issues Assigned</span>
+                </div>
+
+                <nav class="nav nav-pills flex-column gap-2" aria-label="Assignee navigation">
+                    <a class="nav-link active text-start" routerLink="/dashboard">⌂ Project Dashboard</a>
+                </nav>
+                <a class="btn btn-outline-warning mt-auto" href="#" (click)="$event.preventDefault(); userContext.logout()">↪ Logout</a>
+            </aside>
+
+            <main class="col-12 col-lg-10 p-0">
+                <header class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 p-3 bg-warning">
+                    <div class="input-group w-100" style="max-width: 600px;">
+                        <label class="visually-hidden" for="assignee-issue-search">Search issues</label>
+                        <input id="assignee-issue-search" class="form-control" type="search" placeholder="Search issue by summary or description" [(ngModel)]="searchTerm">
+                        <button class="btn btn-outline-dark" type="button" aria-label="Search">⌕</button>
+                    </div>
+                    <div class="h4 mb-0 text-nowrap">Issue Tracking System</div>
+                </header>
+
+                <section class="p-3 p-md-4">
+                    <section class="row g-4" aria-label="Assigned issues">
+                        <article class="col-12 col-md-6 col-xl-3" *ngFor="let column of visibleAssigneeColumns">
+                            <div class="border-top border-4 h-100" [class]="'border-' + column.color">
+                                <header class="d-flex align-items-center gap-2 p-3 bg-secondary-subtle">
+                                    <span aria-hidden="true">{{ column.icon }}</span>
+                                    <h2 class="h6 mb-0 text-uppercase">{{ column.name === 'TODO' ? 'To Do' : column.name === 'DEVELOPMENT' ? 'Development' : column.name === 'TESTING' ? 'Testing' : 'Completed' }}</h2>
+                                    <span class="badge rounded-pill ms-auto" [class]="'text-bg-' + column.color">{{ column.issues.length }}</span>
+                                </header>
+                                <div class="d-grid gap-3 pt-3">
+                                    <a class="card shadow-sm text-decoration-none text-dark" *ngFor="let issue of column.issues"
+                                        href="#" (click)="$event.preventDefault(); openIssue(issue, 'Assigned Issues', column.name)">
+                                        <div class="card-body p-3">
+                                            <div class="d-flex justify-content-between text-secondary small">
+                                                <strong class="fs-6 text-dark">#{{ issue.issueId }}</strong>
+                                                <time>{{ formatDate(issue.createdOn) }}</time>
+                                                
+                                            </div>
+                                            <h3 class="h6 mt-2">{{ issue.summary }}</h3>
+                                            <p class="card-text small text-secondary">{{ issue.description }}</p>
+                                            <div class="d-flex align-items-center gap-2">
+                                                <img [src]="getUserProfile(issue.assignee)" [alt]="getUsrname(issue.assignee)" class="rounded-circle object-fit-cover" width="28" height="28">
+                                                <span class="small text-secondary text-truncate">{{ getUsrname(issue.assignee) }}</span>
+                                                <span class="badge ms-auto" [class]="'text-bg-' + (issue.priority === 'MEDIUM' ? 'warning' : 'danger')">{{ issue.priority }}</span>
+                                            </div>
+                                        </div>
+                                    </a>
+                                    <p class="text-center text-secondary small" *ngIf="column.issues.length === 0">No issues</p>
+                                </div>
+                            </div>
+                        </article>
+                    </section>
+                </section>
+            </main>
+        </div>
+    </ng-template>
+</div>

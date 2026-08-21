@@ -1,0 +1,150 @@
+<div class="container-fluid min-vh-100 bg-light">
+    <div *ngIf="roleSelected === 'Owner'; else elseBlock">
+        <div class="row min-vh-100">
+            <aside class="col-12 col-lg-2 d-flex flex-column p-3 text-white bg-dark">
+                <div class="text-center">
+                    <div class="mx-auto mb-2 d-flex align-items-center justify-content-center rounded-circle border border-warning bg-light text-dark" style="width: 80px; height: 80px; font-size: 24px; font-weight: 700;">JF</div>
+                    <h2 class="h5 mb-1">{{ userName }}</h2>
+                    <p class="mb-0 text-warning">{{ userEmail }}</p>
+                </div>
+
+                <div class="row my-4 text-center">
+                    <div class="col border-end border-secondary">
+                        <strong class="d-block fs-3">{{ projectsCreated }}</strong>
+                        <span class="small text-white-50">Projects<br>Created</span>
+                    </div>
+                    <div class="col">
+                        <strong class="d-block fs-3">{{ issuesCreated }}</strong>
+                        <span class="small text-white-50">Issues<br>Created</span>
+                    </div>
+                </div>
+
+                <nav class="nav nav-pills flex-column gap-2" aria-label="Dashboard navigation">
+                    <a class="nav-link active text-start" routerLink="/dashboard">⌂ Project Dashboard</a>
+                    <a class="nav-link text-warning text-start" routerLink="/project">＋ Create Project</a>
+                    <a class="nav-link text-warning text-start" routerLink="/issue">✦ Create Issue</a>
+                </nav>
+                <a class="btn btn-outline-warning mt-auto" href="#" (click)="$event.preventDefault(); userContext.logout()">↪ Logout</a>
+            </aside>
+
+            <main class="col-12 col-lg-10 p-3 p-md-4">
+                <nav class="mb-3" aria-label="Breadcrumb">
+                    <a routerLink="/dashboard" class="link-warning">Project Board</a>
+                    <span class="mx-2 text-secondary">/</span>
+                    <span class="text-secondary">Issue Details</span>
+                </nav>
+
+                <div *ngIf="issue; else missingIssue">
+                    <header class="p-3 mb-3 bg-white rounded shadow-sm">
+                        <h1 class="h3 text-warning mb-0">{{ issue.summary }}</h1>
+                    </header>
+
+                    <div class="row g-4">
+                        <section class="col-12 col-lg-8">
+                            <div class="bg-white p-3 rounded shadow-sm">
+                                <h2 class="h6">Description:</h2>
+                                <p class="mb-4">{{ issue.description }}</p>
+                                <hr>
+                                <h2 class="h5">Details</h2>
+                                <div class="row g-3">
+                                    <div class="col-12 col-md-6"><strong>Type:</strong> {{ issue.type }}</div>
+                                    <div class="col-12 col-md-6 text-md-end"><strong>Project:</strong> {{ projectName }}</div>
+                                    <div class="col-12 col-md-6"><strong>Sprint:</strong> {{ issue.sprint }}</div>
+                                    <div class="col-12 col-md-6"><strong>Tags:</strong> {{ issue.tags || 'None' }}</div>
+                                    <div class="col-12 col-md-6 text-md-end"><strong>Priority:</strong> {{ issue.priority }}</div>
+                                    <div class="col-12 col-md-6"><strong>Story Points:</strong> {{ issue.storyPoint }}</div>
+                                    <div class="col-12 col-md-6 text-md-end"><strong>Issue ID:</strong> #{{ issue.issueId }}</div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <aside class="col-12 col-lg-4">
+                            <a class="btn btn-dark mb-3" routerLink="/issue-edit" [state]="{ issue: issue, projectName: projectName }">Edit Issue</a>
+                            <div class="bg-white p-3 rounded shadow-sm">
+                                <p><strong>Status:</strong> <span class="text-success">{{ status }}</span></p>
+                                <p><strong>Assignee:</strong> {{ issue.assignee }}</p>
+                                <p><strong>Created On:</strong> {{ issue.createdOn }}</p>
+                                <p class="mb-0"><strong>Last Updated:</strong> {{ issue.lastUpdated || 'Not updated' }}</p>
+                            </div>
+                        </aside>
+                    </div>
+                </div>
+
+                <ng-template #missingIssue>
+                    <div class="alert alert-warning" role="status">Issue details are not available. Return to the <a routerLink="/dashboard">project board</a>.</div>
+                </ng-template>
+            </main>
+        </div>
+    </div>
+    <ng-template #elseBlock>
+        <div class="row min-vh-100">
+            <aside class="col-12 col-lg-2 d-flex flex-column p-3 text-white bg-dark">
+                <div class="text-center">
+                    <div class="mx-auto mb-2 d-flex align-items-center justify-content-center rounded-circle border border-warning bg-light text-dark" style="width: 80px; height: 80px; font-size: 24px; font-weight: 700;">AC</div>
+                    <h2 class="h5 mb-1">{{ userName }}</h2>
+                    <p class="mb-0 text-warning">{{ userEmail }}</p>
+                </div>
+
+                <div class="my-4 text-center">
+                    <strong class="d-block fs-3">{{ issuesCreated }}</strong>
+                    <span class="small text-white-50">Issues Assigned</span>
+                </div>
+
+                <a class="btn btn-outline-warning mt-auto" href="#" (click)="$event.preventDefault(); userContext.logout()">↪ Logout</a>
+            </aside>
+
+            <main class="col-12 col-lg-10 p-3 p-md-4">
+                <nav class="mb-3" aria-label="Breadcrumb">
+                    <a routerLink="/dashboard" class="link-warning">Issue Dashboard</a>
+                    <span class="mx-2 text-secondary">/</span>
+                    <span class="text-secondary">Issue Details</span>
+                </nav>
+
+                <div *ngIf="issue; else missingAssigneeIssue">
+                    <header class="p-3 mb-4 bg-white rounded shadow-sm">
+                        <h1 class="h3 text-warning mb-0">{{ issue.summary }}</h1>
+                    </header>
+
+                    <section class="row g-4">
+                        <div class="col-12 col-lg-7">
+                            <div class="border-top pt-3">
+                                <h2 class="h6 text-success">Description:</h2>
+                                <p>{{ issue.description }}</p>
+                            </div>
+
+                            <hr>
+
+                            <h2 class="h5">Details</h2>
+                            <div class="row g-3">
+                                <div class="col-12 col-md-6"><strong>Type:</strong> {{ issue.type }}</div>
+                                <div class="col-12 col-md-6 text-md-end"><strong>Sprint:</strong> {{ issue.sprint }}</div>
+                                <div class="col-12 col-md-6"><strong>Tags:</strong> {{ issue.tags || 'None' }}</div>
+                                <div class="col-12 col-md-6 text-md-end"><strong>Priority:</strong> {{ issue.priority }}</div>
+                                <div class="col-12"><strong>Story Points:</strong> {{ issue.storyPoint }}</div>
+                            </div>
+
+                            <hr>
+
+                            <div class="d-flex justify-content-center">
+                                <button type="button" class="btn btn-warning" (click)="saveUpdates()">Save Updates</button>
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-lg-3">
+                            <label class="visually-hidden" for="issue-status">Status</label>
+                            <select id="issue-status" class="form-select" [(ngModel)]="status">
+                                <option *ngFor="let statusOption of statusOptions" [value]="statusOption">{{ statusOption }}</option>
+                            </select>
+                            <div *ngIf="updateMessage" class="alert alert-success mt-3" role="status">{{ updateMessage }}</div>
+                            <div *ngIf="errorMessage" class="alert alert-danger mt-3" role="alert">{{ errorMessage }}</div>
+                        </div>
+                    </section>
+                </div>
+
+                <ng-template #missingAssigneeIssue>
+                    <div class="alert alert-warning" role="status">Issue details are not available. Return to the <a routerLink="/dashboard">issue dashboard</a>.</div>
+                </ng-template>
+            </main>
+        </div>
+    </ng-template>
+</div>

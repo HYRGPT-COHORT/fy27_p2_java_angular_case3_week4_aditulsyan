@@ -1,0 +1,123 @@
+<div class="container-fluid min-vh-100 bg-light">
+	<div class="row min-vh-100">
+		<aside class="col-12 col-lg-2 d-flex flex-column p-3 text-white bg-dark">
+			<div class="text-center">
+				<div class="mx-auto mb-2 d-flex align-items-center justify-content-center rounded-circle border border-warning bg-light text-dark" style="width: 80px; height: 80px; font-size: 24px; font-weight: 700;">JF</div>
+				<h2 class="h5 mb-1">{{ userName }}</h2>
+				<p class="mb-0 text-warning">{{ userEmail }}</p>
+			</div>
+
+			<div class="row my-4 text-center">
+				<div class="col border-end border-secondary">
+					<strong class="d-block fs-3">{{ projectsCreated }}</strong>
+					<span class="small text-white-50">Projects<br>Created</span>
+				</div>
+				<div class="col">
+					<strong class="d-block fs-3">{{ issuesCreated }}</strong>
+					<span class="small text-white-50">Issues<br>Created</span>
+				</div>
+			</div>
+
+			<nav class="nav nav-pills flex-column gap-2" aria-label="Dashboard navigation">
+				<a class="nav-link active text-start" routerLink="/dashboard">⌂ Project Dashboard</a>
+				<a class="nav-link text-warning text-start" routerLink="/project">＋ Create Project</a>
+				<a class="nav-link text-warning text-start" routerLink="/issue">✦ Create Issue</a>
+			</nav>
+			<a class="btn btn-outline-warning mt-auto" href="#" (click)="$event.preventDefault(); userContext.logout()">↪ Logout</a>
+		</aside>
+
+		<main class="col-12 col-lg-10 p-0">
+			<header class="d-flex align-items-center justify-content-end p-3 bg-warning">
+				<div class="h4 mb-0 text-nowrap">Issue Tracking System</div>
+			</header>
+
+			<section class="p-3 p-md-4">
+				<h1 class="h4 mb-4">Edit Issues</h1>
+				<div *ngIf="errorMessage" class="alert alert-danger" role="alert">{{ errorMessage }}</div>
+				<form #issueForm="ngForm" (ngSubmit)="onSubmit(issueForm)" novalidate>
+					<div class="row g-3">
+						<div class="col-12 col-md-6">
+							<label class="form-label" for="summary">Summary</label>
+							<input id="summary" name="summary" class="form-control" type="text" [(ngModel)]="issue.summary" #summary="ngModel" required maxlength="150" pattern="^[a-zA-Z0-9 \-\/|,.]+$">
+							<div *ngIf="summary.invalid && summary.touched" class="text-danger small">
+								<div *ngIf="summary.hasError('required')">Summary is required.</div>
+								<div *ngIf="summary.hasError('maxlength')">Summary cannot exceed 150 characters.</div>
+								<div *ngIf="summary.hasError('pattern')">Only letters, numbers, spaces, -, /, |, comma, and period are allowed.</div>
+							</div>
+						</div>
+						<div class="col-12 col-md-6">
+							<label class="form-label" for="type">Type</label>
+							<select id="type" name="type" class="form-select" [(ngModel)]="issue.type" #type="ngModel" required>
+								<option value="">Select type</option>
+								<option *ngFor="let issueType of issueTypes" [value]="issueType">{{ issueType }}</option>
+							</select>
+							<div *ngIf="type.invalid && type.touched" class="text-danger small">Type is required.</div>
+						</div>
+						<div class="col-12 col-md-6">
+							<label class="form-label" for="project">Project</label>
+							<select id="project" name="project" class="form-select" [(ngModel)]="issue.project" #project="ngModel" required>
+								<option [ngValue]="null">Select project</option>
+								<option *ngFor="let projectOption of projects" [ngValue]="projectOption.projectId">{{ projectOption.projectName }}</option>
+							</select>
+							<div *ngIf="project.invalid && project.touched" class="text-danger small">Project is required.</div>
+						</div>
+						<div class="col-12 col-md-6">
+							<label class="form-label" for="priority">Priority</label>
+							<select id="priority" name="priority" class="form-select" [(ngModel)]="issue.priority" #priority="ngModel" required>
+								<option value="">Select priority</option>
+								<option *ngFor="let priorityOption of priorities" [value]="priorityOption">{{ priorityOption }}</option>
+							</select>
+							<div *ngIf="priority.invalid && priority.touched" class="text-danger small">Priority is required.</div>
+						</div>
+						<div class="col-12">
+							<label class="form-label" for="description">Description</label>
+							<textarea id="description" name="description" class="form-control" rows="3" [(ngModel)]="issue.description" #description="ngModel" maxlength="500" pattern="^[a-zA-Z0-9\s\-/|,.]*$"></textarea>
+							<div *ngIf="description.invalid && description.touched" class="text-danger small">
+								<div *ngIf="description.hasError('maxlength')">Description cannot exceed 500 characters.</div>
+								<div *ngIf="description.hasError('pattern')">Only -, /, |, comma, and period are allowed as special characters.</div>
+							</div>
+						</div>
+						<div class="col-12 col-md-6">
+							<label class="form-label" for="assignee">Assignee</label>
+							<select id="assignee" name="assignee" class="form-select" [(ngModel)]="issue.assignee" #assignee="ngModel" required>
+								<option [ngValue]="null">Select assignee</option>
+								<option *ngFor="let assigneeOption of assignees" [ngValue]="assigneeOption.userId">{{ assigneeOption.name }}</option>
+							</select>
+							<div *ngIf="assignee.invalid && assignee.touched" class="text-danger small">Assignee is required.</div>
+						</div>
+						<div class="col-12 col-md-6">
+							<label class="form-label" for="tags">Tags</label>
+							<input id="tags" name="tags" class="form-control" type="text" [(ngModel)]="issue.tags" maxlength="100" #tags="ngModel">
+							<div *ngIf="tags.hasError('maxlength') && tags.touched" class="text-danger small">Tags cannot exceed 100 characters.</div>
+						</div>
+						<div class="col-12 col-md-6">
+							<label class="form-label" for="sprint">Sprint</label>
+							<input id="sprint" name="sprint" class="form-control" type="text" [(ngModel)]="issue.sprint" #sprint="ngModel" required>
+							<div *ngIf="sprint.invalid && sprint.touched" class="text-danger small">Sprint is required.</div>
+						</div>
+						<div class="col-12 col-md-6">
+							<label class="form-label" for="story-point">Story Point</label>
+							<input id="story-point" name="storyPoint" class="form-control" type="number" min="2" step="1" [(ngModel)]="issue.storyPoint" (ngModelChange)="validateStoryPoint($event)" #storyPoint="ngModel" required>
+							<div *ngIf="storyPoint.invalid && storyPoint.touched" class="text-danger small">Story point is required.</div>
+							<div *ngIf="storyPointInvalid && storyPoint.touched" class="text-danger small">Story point must be a prime number.</div>
+						</div>
+						<div class="col-12 col-md-6">
+							<label class="form-label" for="status">Status</label>
+							<select id="status" name="status" class="form-select" [(ngModel)]="issue.status" #status="ngModel" required>
+								<option value="">Select status</option>
+								<option *ngFor="let statusOption of statuses" [value]="statusOption">{{ statusOption }}</option>
+							</select>
+							<div *ngIf="status.invalid && status.touched" class="text-danger small">Status is required.</div>
+						</div>
+					</div>
+
+					<div class="d-flex justify-content-center gap-2 mt-4">
+						<button type="submit" class="btn btn-warning" [disabled]="issueForm.invalid || storyPointInvalid">Edit</button>
+						<button type="button" class="btn btn-outline-warning" (click)="resetForm(issueForm)">Reset</button>
+					</div>
+					<div *ngIf="isSubmitted && issueForm.valid" class="alert alert-success mt-4" role="status">Issue details logged.</div>
+				</form>
+			</section>
+		</main>
+	</div>
+</div>
